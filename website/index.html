@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore the latency cost of sharing a simulated flash backend between GNN sampling and ordinary reads. All four admission policies and 192 measured configurations."
+    />
+    <title>Room for Reads — a mixed-request study</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#desk">Skip to queue review</a>
+    <header>
+      <a class="brand" href="#"
+        ><span aria-hidden="true">▤</span> ROOM FOR READS</a
+      >
+      <nav aria-label="Page">
+        <a href="#desk">Queue review</a><a href="#tradeoff">Trade-off</a
+        ><a href="https://github.com/Harsh23Kashyap/room-for-reads"
+          >Code &amp; evidence ↗</a
+        >
+      </nav>
+      <div class="tools">
+        <button id="theme">Dark view</button><label for="scale">Text</label
+        ><select id="scale">
+          <option value="1">100%</option>
+          <option value="1.2">120%</option>
+          <option value="1.5">150%</option>
+        </select>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">
+            BeaconGNN backend / mixed-request admission study
+          </p>
+          <h1>Make room for reads.<br /><em>See what it costs.</em></h1>
+          <p class="lead">
+            Holding fewer GNN commands in the queue makes ordinary reads faster.
+            It also leaves the GNN waiting. This study keeps both sides of that
+            exchange visible.
+          </p>
+          <a class="primary link-button" href="#desk"
+            >Open the queue review <span aria-hidden="true">↓</span></a
+          >
+        </div>
+        <aside class="finding">
+          <div class="number">184<span>/192</span></div>
+          <p>
+            configurations exceed a 5% GNN completion penalty with Cap 1 versus
+            batch isolation
+          </p>
+          <div class="finding-rule"></div>
+          <p class="small">
+            Ordinary-read p95 falls in all 192. That is a trade-off, not a
+            general speedup. All times below come from an authored workload on
+            the released simulator backend.
+          </p>
+        </aside>
+      </section>
+      <section id="desk" tabindex="-1" aria-labelledby="desk-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 / Inspect one configuration</p>
+            <h2 id="desk-title">The queue is part of the result.</h2>
+          </div>
+          <span id="status" role="status">Loading study index…</span>
+        </div>
+        <div id="config-controls" class="config-controls"></div>
+        <div class="policy-controls">
+          <div role="group" aria-label="Admission policy" id="arms">
+            <button data-arm="isolation" aria-pressed="false">
+              Batch isolation</button
+            ><button data-arm="eager" aria-pressed="false">Eager mixed</button
+            ><button data-arm="cap1" aria-pressed="true">Cap 1</button
+            ><button data-arm="cap2" aria-pressed="false">Cap 2</button>
+          </div>
+          <label for="reference"
+            >Compare with
+            <select id="reference">
+              <option value="isolation">Batch isolation</option>
+              <option value="eager">Eager mixed</option>
+              <option value="cap1">Cap 1</option>
+              <option value="cap2">Cap 2</option>
+            </select></label
+          ><button id="retry" hidden>Retry loading</button>
+        </div>
+        <div class="comparison">
+          <div>
+            <span>Ordinary-read p95</span><strong id="p95">—</strong>
+            <p id="read-delta"></p>
+          </div>
+          <div>
+            <span>GNN backend completion</span><strong id="gnn">—</strong>
+            <p id="gnn-delta"></p>
+          </div>
+          <div class="policy-description">
+            <h3 id="policy-title">Cap 1</h3>
+            <p id="policy-copy"></p>
+            <p class="small">
+              One finite batch, 32 ordinary reads. Simulated µs; no physical SSD
+              or full GNN execution.
+            </p>
+          </div>
+        </div>
+        <div class="workbench">
+          <div class="timeline-panel">
+            <div class="panel-heading">
+              <h3>Ordinary reads, from arrival to completion</h3>
+              <label for="request"
+                >Inspect request
+                <select id="request" disabled></select
+              ></label>
+            </div>
+            <div
+              class="chart-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Scrollable request timeline"
+            >
+              <svg
+                id="timeline"
+                viewBox="0 0 800 850"
+                role="img"
+                aria-labelledby="timeline-title timeline-desc"
+              >
+                <title id="timeline-title">Ordinary-read timelines</title>
+                <desc id="timeline-desc">Loading saved intervals.</desc>
+                <g id="timeline-drawing"></g>
+              </svg>
+            </div>
+            <div class="legend">
+              <span><i class="admission-key"></i>Admission wait</span
+              ><span><i class="queue-key"></i>Backend wait</span
+              ><span><i class="service-key"></i>Flash read</span
+              ><span><i class="transfer-key"></i>Channel transfer</span>
+            </div>
+            <p class="small">
+              Sampling stages are absent from ordinary reads. Gaps between read
+              and transfer are backend wait. Click a row or use the request
+              selector to inspect exact times.
+            </p>
+          </div>
+          <aside class="resource-panel">
+            <div class="panel-heading">
+              <h3>Inside the backend</h3>
+              <span id="clock">0 µs</span>
+            </div>
+            <div
+              id="dies"
+              role="group"
+              aria-label="Channel and die activity"
+            ></div>
+            <div class="transport">
+              <button id="play" disabled>Play trace</button
+              ><button id="next" disabled>Next event</button
+              ><button id="reset" disabled>Start over</button>
+            </div>
+            <label for="time">Recorded time</label
+            ><input id="time" type="range" min="0" max="1000" value="0" />
+            <p id="resource-status" role="status"></p>
+            <details open>
+              <summary>Selected request</summary>
+              <dl id="request-details"></dl>
+            </details>
+            <p class="small">
+              A filled die has a command occupying one of its two buffers. Read
+              and transfer can overlap. This view replays source-recorded
+              intervals; it does not run live storage I/O.
+            </p>
+          </aside>
+        </div>
+        <div class="review">
+          <div>
+            <label for="note">Your review</label
+            ><textarea
+              id="note"
+              maxlength="10000"
+              rows="2"
+              placeholder="Which latency benefit is worth the GNN completion cost?"
+            ></textarea>
+            <div class="note-actions">
+              <button id="save">Save locally</button
+              ><button id="clear">Clear</button
+              ><button id="undo" disabled>Undo clear</button
+              ><span id="note-status" role="status"></span>
+            </div>
+          </div>
+          <div>
+            <button id="edit">Edit rationale</button
+            ><button id="export" class="primary" disabled>Export review</button>
+            <p class="small">
+              Keep the configuration, selected request, metrics, assumptions and
+              rationale together. Notes stay in this browser.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="tradeoff">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 / All 192 configurations</p>
+            <h2>A faster read is only half the decision.</h2>
+          </div>
+          <p class="small">
+            The plot follows your selected policy and control. Each point is one
+            authored configuration.
+          </p>
+        </div>
+        <svg
+          id="scatter"
+          viewBox="0 0 900 420"
+          role="img"
+          aria-labelledby="scatter-title scatter-desc"
+        >
+          <title id="scatter-title">Read benefit versus GNN penalty</title>
+          <desc id="scatter-desc">Loading metrics.</desc>
+          <g id="scatter-drawing"></g>
+        </svg>
+        <p id="scatter-caption" class="small"></p>
+        <div class="target-review">
+          <div>
+            <h3>Review a target</h3>
+            <p class="small">
+              Filter this saved census. These are retrospective thresholds, not
+              certified service levels.
+            </p>
+          </div>
+          <label for="target"
+            >Ordinary p95 at most (µs)<input
+              id="target"
+              type="number"
+              min="0"
+              value="100"
+              step="10" /></label
+          ><label for="penalty"
+            >GNN penalty at most (%)<input
+              id="penalty"
+              type="number"
+              min="0"
+              value="5"
+              step="1"
+          /></label>
+          <div>
+            <strong id="target-count">—</strong>
+            <p id="target-status" role="status"></p>
+            <button id="first-match" disabled>Inspect first match</button>
+          </div>
+        </div>
+      </section>
+      <details class="methods">
+        <summary>Methods, limitations and source record</summary>
+        <div class="columns">
+          <div>
+            <h3>What actually ran</h3>
+            <p>
+              The unchanged SimpySSD flash backend from BeaconGNN, pinned to
+              9e803b9. An original admission harness submits identical authored
+              dependency trees and ordinary-read arrivals under four policies.
+              There are 192 configurations, 768 simulations and 331,776 command
+              executions.
+            </p>
+            <p>
+              The study varies channels, dies, flash-read latency, feature
+              bytes, roots, mapping and arrival spacing. It does not train a
+              GNN, implement DirectGraph or model the complete host, firmware,
+              DRAM and accelerator stack.
+            </p>
+            <h3>Validation and a protocol deviation</h3>
+            <p>
+              Independent checks cover arrivals, dependencies, request
+              completion, service durations, resource overlap, buffer capacity,
+              admission bounds and metrics. A fresh run matches all first
+              outputs. The planned tiny plumbing fixture ran after the first
+              cohort; this order error is recorded. Ten analytical controls
+              subsequently passed.
+            </p>
+          </div>
+          <div>
+            <h3>How to read the comparison</h3>
+            <p>
+              Batch isolation defers ordinary reads until the GNN finishes.
+              Eager mixed submits everything when ready. Cap 1 and Cap 2 bound
+              admitted GNN work per die and wait for outstanding ordinary reads
+              before adding more GNN work. No admitted command is preempted.
+            </p>
+            <p>
+              p95 is the 31st of 32 sorted ordinary-read response times,
+              including admission delay. The fixed census is not a sample of
+              independent production tasks. A lower read tail does not establish
+              a better total system.
+            </p>
+            <h3>Limits and attribution</h3>
+            <p>
+              All timings are simulated. There are no writes, failures, caching,
+              garbage collection, energy measurements or physical SSD trials.
+              Source code and paper figures are not redistributed: no upstream
+              license was found. This project publishes its original harness,
+              recorded results and source hashes.
+            </p>
+          </div>
+        </div>
+        <p>
+          <a href="https://doi.org/10.1109/HPCA57654.2024.00033"
+            >BeaconGNN paper</a
+          >
+          ·
+          <a href="https://github.com/wangyuyue/SimpySSD">Released simulator</a>
+          ·
+          <a
+            href="https://github.com/Harsh23Kashyap/room-for-reads/blob/main/FINDINGS.md"
+            >Full findings</a
+          >
+          ·
+          <a
+            href="https://github.com/Harsh23Kashyap/room-for-reads/blob/main/study/PROTOCOL.md"
+            >Frozen protocol</a
+          >
+        </p>
+      </details>
+    </main>
+    <footer>
+      <span>Harsh Kashyap</span
+      ><span
+        >Independent simulator study. No affiliation or endorsement
+        implied.</span
+      ><a href="https://github.com/Harsh23Kashyap/room-for-reads"
+        >Repository ↗</a
+      >
+    </footer>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <h2 id="editor-title">Review rationale</h2>
+      <label for="editor-note">Your rationale</label
+      ><textarea id="editor-note" rows="8" maxlength="10000"></textarea>
+      <div class="note-actions">
+        <button id="cancel">Cancel</button
+        ><button id="apply" class="primary">Apply</button>
+      </div>
+    </dialog>
+  </body>
+</html>

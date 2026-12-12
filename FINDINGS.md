@@ -40,6 +40,6 @@ No LICENSE or COPYING file was found in the upstream checkout. We do not redistr
 
 The backend omits the full graph format, firmware/core scheduling, DRAM bottlenecks, GNN accelerator and host processing. There are no writes, garbage collection, errors, caching or production request distributions. A retrospective latency target in the planned review application is an exploration aid, not a service guarantee.
 
-## Application status
+## Review application
 
-The research and independent checks are complete. The interactive queue-review application and public repository/hosting are pending. It will expose all policies, recorded channel/die timelines and the read-delay versus GNN-completion trade-off, with review/export support.
+Room for Reads exposes all 192 saved configurations and four policies, request timelines, channel/die buffer activity, a paired trade-off plot and retrospective target filters. It saves local rationale and exports source-bound JSON reviews. It replays recorded intervals rather than running storage I/O. Publication status is tracked separately from this scientific record.
