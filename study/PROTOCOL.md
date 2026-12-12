@@ -29,3 +29,7 @@ Before scoring, run only source-import/plumbing smoke checks on an explicitly se
 
 ## Deliverable
 An interactive queue-review application will show source-recorded die/channel timelines, ordinary-read delay versus GNN completion, all controls, a latency-target filter and exported review notes. User thresholds are retrospective, not certified service guarantees. Full methods on demand; concise opening with actual findings. Native controls/responsiveness/keyboard/error/export checks, explicit accessibility/performance gaps, CI and artifact/local/hosted byte equality precede publication completion. No Gmail or outreach.
+
+## Pre-execution clarification
+
+Before full scoring, the phrase "zero/one/two-buffer cases" above is clarified as zero/one/two *requests* and a multi-request two-buffer pipeline control. Buffer count stays the source default of two; no buffer configuration or source method is altered. Arrival events are scheduled before roots, so equal-time pre-scheduled arrivals precede later-created completion events under the source's stable event sort. This tie policy is shared by all arms. Fixed ordinary-request mapping and tree numbering are specified in cohort.py, frozen with the runner.
