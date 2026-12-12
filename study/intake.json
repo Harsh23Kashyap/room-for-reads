@@ -1,0 +1,17 @@
+{
+  "paper_url": "https://web.cs.ucla.edu/~yuyue/assets/files/beaconGNN.pdf",
+  "paper_sha256": "1bdf9a411122b2c46850fed7358529c55996268998e010a4b04babf6ec0b8645",
+  "paper_reading": "15-page paper, full extraction read to EOF including references; layout-heavy lines reread with whitespace collapsed",
+  "upstream_repository": "https://github.com/wangyuyue/SimpySSD",
+  "upstream_commit": "9e803b903f7dfb7f5e5e8267a4518ae235bcd7bd",
+  "source_hashes": {
+    "src/sim.py": "4b1ff4c5084bd24fc0e84ad7c1ced6b663b454544649e17b28e771e9cc1958a5",
+    "src/ssd_estimate.py": "6f7b73474e2f5e446926c8d61418623d7e3086b67308bf07ee9559a78c995bbd",
+    "src/ssd_config.py": "e6d4014746337501db1dc294b4e49dded6aaf688667feade1dbfac5354b6d04e",
+    "src/util.py": "0332280555134661aef95a1ba854905bccc8f92efa0829fae2f60ce4e12aab5e",
+    "configs/ssd/ull_ssd.cfg": "33703b123e9806e8eaa21cb960533f7c7ba8cbd67afb267688116ec106d827b5"
+  },
+  "license_state": "No LICENSE/COPYING found in source checkout; do not redistribute upstream source, logo, diagrams or patches containing its code. Public project will contain original harness, inputs, results and citation only.",
+  "other_paper_intake": "Epic arXiv2609.19206v2 abstract/method portions inspected for artifact selection, not fully read or reproduced",
+  "no_model_or_physical_SSD_run": true
+}
