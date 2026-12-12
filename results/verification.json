@@ -1,0 +1,14 @@
+{
+  "state": "study_validated_application_pending",
+  "source_commit": "9e803b903f7dfb7f5e5e8267a4518ae235bcd7bd",
+  "configurations": 192,
+  "policies": 4,
+  "runs": 768,
+  "first_source_results_preserved": true,
+  "all_fresh_compressed_result_bodies_equal": true,
+  "independent_trace_resource_admission_checks_passed": true,
+  "postrun_analytical_controls": 10,
+  "protocol_deviation": "Tiny plumbing fixture did not precede first cohort; see study/DEVIATIONS.md",
+  "source_code_redistributed": false,
+  "full_BeaconGNN_or_physical_SSD_reproduction": false
+}

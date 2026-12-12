@@ -1,0 +1,52 @@
+{
+  "cap1_vs_isolation": {
+    "cases": 192,
+    "p95_lower": 192,
+    "p95_tied": 0,
+    "p95_higher": 0,
+    "gnn_penalty_over_5pct": 184,
+    "median_p95_delta_us": -821.0606593406594,
+    "median_gnn_penalty_pct": 40.1726723955699,
+    "max_gnn_penalty_pct": 289.9209486166006
+  },
+  "cap1_vs_eager": {
+    "cases": 192,
+    "p95_lower": 192,
+    "p95_tied": 0,
+    "p95_higher": 0,
+    "gnn_penalty_over_5pct": 126,
+    "median_p95_delta_us": -180.0,
+    "median_gnn_penalty_pct": 12.014088062636263,
+    "max_gnn_penalty_pct": 140.57945294878684
+  },
+  "cap2_vs_isolation": {
+    "cases": 192,
+    "p95_lower": 192,
+    "p95_tied": 0,
+    "p95_higher": 0,
+    "gnn_penalty_over_5pct": 166,
+    "median_p95_delta_us": -801.0606593406594,
+    "median_gnn_penalty_pct": 21.24072739367604,
+    "max_gnn_penalty_pct": 271.04696691347016
+  },
+  "cap2_vs_eager": {
+    "cases": 192,
+    "p95_lower": 192,
+    "p95_tied": 0,
+    "p95_higher": 0,
+    "gnn_penalty_over_5pct": 51,
+    "median_p95_delta_us": -176.5,
+    "median_gnn_penalty_pct": 0.6934879701429253,
+    "max_gnn_penalty_pct": 129.18134256500764
+  },
+  "eager_vs_isolation": {
+    "cases": 192,
+    "p95_lower": 192,
+    "p95_tied": 0,
+    "p95_higher": 0,
+    "gnn_penalty_over_5pct": 149,
+    "median_p95_delta_us": -661.0606593406594,
+    "median_gnn_penalty_pct": 16.885758747301473,
+    "max_gnn_penalty_pct": 161.92916416242258
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "chronology": "After first full cohort; see study/DEVIATIONS.md",
+  "checks": [
+    {
+      "read_us": 3,
+      "requests": 0,
+      "source_completion_us": 0,
+      "analytical_completion_us": 0,
+      "buffers": 2,
+      "pass": true
+    },
+    {
+      "read_us": 3,
+      "requests": 1,
+      "source_completion_us": 8.0,
+      "analytical_completion_us": 8,
+      "buffers": 2,
+      "pass": true
+    },
+    {
+      "read_us": 3,
+      "requests": 2,
+      "source_completion_us": 13.0,
+      "analytical_completion_us": 13,
+      "buffers": 2,
+      "pass": true
+    },
+    {
+      "read_us": 3,
+      "requests": 3,
+      "source_completion_us": 18.0,
+      "analytical_completion_us": 18,
+      "buffers": 2,
+      "pass": true
+    },
+    {
+      "read_us": 3,
+      "requests": 16,
+      "source_completion_us": 83.0,
+      "analytical_completion_us": 83,
+      "buffers": 2,
+      "pass": true
+    },
+    {
+      "read_us": 20,
+      "requests": 0,
+      "source_completion_us": 0,
+      "analytical_completion_us": 0,
+      "buffers": 2,
+      "pass": true
+    },
+    {
+      "read_us": 20,
+      "requests": 1,
+      "source_completion_us": 25.0,
+      "analytical_completion_us": 25,
+      "buffers": 2,
+      "pass": true
+    },
+    {
+      "read_us": 20,
+      "requests": 2,
+      "source_completion_us": 45.0,
+      "analytical_completion_us": 45,
+      "buffers": 2,
+      "pass": true
+    },
+    {
+      "read_us": 20,
+      "requests": 3,
+      "source_completion_us": 65.0,
+      "analytical_completion_us": 65,
+      "buffers": 2,
+      "pass": true
+    },
+    {
+      "read_us": 20,
+      "requests": 16,
+      "source_completion_us": 325.0,
+      "analytical_completion_us": 325,
+      "buffers": 2,
+      "pass": true
+    }
+  ]
+}
