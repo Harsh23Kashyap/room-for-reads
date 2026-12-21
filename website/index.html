@@ -8,6 +8,7 @@
       content="Explore the latency cost of sharing a simulated flash backend between GNN sampling and ordinary reads. All four admission policies and 192 measured configurations."
     />
     <title>Room for Reads — a mixed-request study</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.mjs"></script>
   </head>
@@ -48,7 +49,7 @@
             >Open the queue review <span aria-hidden="true">↓</span></a
           >
         </div>
-        <aside class="finding">
+        <div class="finding">
           <div class="number">184<span>/192</span></div>
           <p>
             configurations exceed a 5% GNN completion penalty with Cap 1 versus
@@ -60,7 +61,7 @@
             general speedup. All times below come from an authored workload on
             the released simulator backend.
           </p>
-        </aside>
+        </div>
       </section>
       <section id="desk" tabindex="-1" aria-labelledby="desk-title">
         <div class="section-heading">
@@ -142,10 +143,11 @@
             <p class="small">
               Sampling stages are absent from ordinary reads. Gaps between read
               and transfer are backend wait. Click a row or use the request
-              selector to inspect exact times.
+              selector to inspect exact times. On a narrow screen, scroll the
+              timeline to see later intervals.
             </p>
           </div>
-          <aside class="resource-panel">
+          <section class="resource-panel" aria-label="Recorded resource state">
             <div class="panel-heading">
               <h3>Inside the backend</h3>
               <span id="clock">0 µs</span>
@@ -172,7 +174,7 @@
               and transfer can overlap. This view replays source-recorded
               intervals; it does not run live storage I/O.
             </p>
-          </aside>
+          </section>
         </div>
         <div class="review">
           <div>
@@ -211,16 +213,18 @@
             authored configuration.
           </p>
         </div>
-        <svg
-          id="scatter"
-          viewBox="0 0 900 420"
-          role="img"
-          aria-labelledby="scatter-title scatter-desc"
-        >
-          <title id="scatter-title">Read benefit versus GNN penalty</title>
-          <desc id="scatter-desc">Loading metrics.</desc>
-          <g id="scatter-drawing"></g>
-        </svg>
+        <div class="scatter-viewport" role="region" aria-label="Read benefit plot" tabindex="0">
+          <svg
+            id="scatter"
+            viewBox="0 0 900 420"
+            role="img"
+            aria-labelledby="scatter-title scatter-desc"
+          >
+            <title id="scatter-title">Read benefit versus GNN penalty</title>
+            <desc id="scatter-desc">Loading metrics.</desc>
+            <g id="scatter-drawing"></g>
+          </svg>
+        </div>
         <p id="scatter-caption" class="small"></p>
         <div class="target-review">
           <div>

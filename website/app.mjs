@@ -27,6 +27,10 @@ let index = null,
   timer = null,
   undo = null,
   requestVersion = 0;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+reducedMotion.addEventListener("change", (event) => {
+  if (event.matches) stop();
+});
 const cache = new Map(),
   values = {
     channels: 2,
@@ -78,6 +82,7 @@ function svg(tag, attrs, text) {
 function enabled(value) {
   for (const id of ["play", "next", "reset", "export", "request", "time"])
     $(id).disabled = !value;
+  $("export").disabled = !value || !targetValues();
 }
 function updateMetrics() {
   if (!entry) return;
@@ -188,6 +193,10 @@ function renderTime() {
   time = Math.min(Math.max(time, 0), end);
   $("time").value = Math.round((time / end) * 1000);
   $("clock").textContent = `${fmt(time)} µs`;
+  $("time").setAttribute(
+    "aria-valuetext",
+    `${fmt(time)} of ${fmt(end)} simulated microseconds`,
+  );
   timeline();
   $("dies").replaceChildren();
   const active = activeAt(records, time);
@@ -253,19 +262,19 @@ function drawScatter() {
     maxX = Math.max(5, ...points.map((p) => p.gnnPenaltyPct)),
     minY = Math.min(0, ...points.map((p) => -p.p95Delta)),
     maxY = Math.max(1, ...points.map((p) => -p.p95Delta));
-  const x = (v) => 85 + ((v - minX) / (maxX - minX || 1)) * 755,
+  const plotWidth = Math.max(320, $("scatter").getBoundingClientRect().width);
+  $("scatter").setAttribute("viewBox", `0 0 ${plotWidth} 420`);
+  const x = (v) => 85 + ((v - minX) / (maxX - minX || 1)) * (plotWidth - 120),
     y = (v) => 340 - ((v - minY) / (maxY - minY || 1)) * 285;
   for (let i = 0; i <= 4; i++) {
     const xv = minX + ((maxX - minX) * i) / 4,
       yv = minY + ((maxY - minY) * i) / 4;
     g.append(
       svg("line", { x1: x(xv), x2: x(xv), y1: 55, y2: 340, class: "grid" }),
-      svg(
-        "text",
-        { x: x(xv), y: 365, "text-anchor": "middle", class: "axis" },
-        fmt(xv),
-      ),
-      svg("line", { x1: 85, x2: 840, y1: y(yv), y2: y(yv), class: "grid" }),
+      ...(plotWidth >= 600 || i % 2 === 0
+        ? [svg("text", { x: x(xv), y: 365, "text-anchor": "middle", class: "axis" }, fmt(xv))]
+        : []),
+      svg("line", { x1: 85, x2: plotWidth - 35, y1: y(yv), y2: y(yv), class: "grid" }),
       svg(
         "text",
         { x: 73, y: y(yv) + 4, "text-anchor": "end", class: "axis" },
@@ -285,12 +294,12 @@ function drawScatter() {
   g.append(
     svg(
       "text",
-      { x: 462, y: 408, "text-anchor": "middle", class: "axis" },
+      { x: plotWidth / 2, y: 408, "text-anchor": "middle", class: "axis" },
       "GNN completion penalty (%) →",
     ),
     svg(
       "text",
-      { x: 85, y: 28, class: "axis" },
+      { x: 12, y: 28, class: "axis" },
       "Ordinary-read p95 reduction (µs) ↑",
     ),
   );
@@ -317,6 +326,7 @@ function targetValues() {
 function updateTargets() {
   if (!index) return;
   const v = targetValues();
+  $("export").disabled = !bundle || !v;
   if (!v) {
     $("target-count").textContent = "—";
     $("target-status").textContent = "Enter nonnegative finite targets.";
@@ -337,6 +347,11 @@ async function loadCase() {
   enabled(false);
   bundle = null;
   time = 0;
+  $("clock").textContent = "—";
+  $("time").value = 0;
+  $("time").removeAttribute("aria-valuetext");
+  $("request").replaceChildren();
+  $("timeline-desc").textContent = "No trace loaded. Retry if loading fails.";
   $("timeline-drawing").replaceChildren();
   $("dies").replaceChildren();
   $("request-details").replaceChildren();
@@ -412,6 +427,8 @@ $("reference").onchange = () => {
 };
 $("request").onchange = () => {
   selected = $("request").value;
+  if (bundle)
+    time = rows(bundle, arm).find((r) => r.id === selected)?.transfer_end ?? time;
   stop();
   renderTime();
 };
@@ -519,8 +536,10 @@ $("undo").onclick = () => {
   $("note-status").textContent = "Restored.";
 };
 $("edit").onclick = () => {
+  stop();
   $("editor-note").value = $("note").value;
   $("editor").showModal();
+  $("editor-note").focus();
 };
 $("cancel").onclick = () => $("editor").close();
 $("apply").onclick = () => {
@@ -557,6 +576,8 @@ $("export").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 async function loadIndex() {
+  $("status").textContent = "Loading the saved census…";
+  $("retry").hidden = true;
   try {
     const response = await fetch("data/index.json");
     if (!response.ok) throw Error(`HTTP ${response.status}`);
@@ -570,4 +591,5 @@ async function loadIndex() {
     $("retry").hidden = false;
   }
 }
+window.addEventListener("resize", drawScatter);
 loadIndex();
